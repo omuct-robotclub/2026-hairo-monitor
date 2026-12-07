@@ -1050,6 +1050,7 @@ version = "0.1.0"
 dependencies = [
  "prost",
  "rclrs",
+ "ros-env",
  "rosidl_runtime_rs",
  "serde",
  "serde_json",

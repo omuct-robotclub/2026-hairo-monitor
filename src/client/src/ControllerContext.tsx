@@ -38,9 +38,10 @@ export const ControllerProvider: React.FC<{
         const selected = latestController.current;
         const previous = selected ? gamepads[selected.index] : null;
         // Keep the selected device while connected; IDs vary between browsers.
-        const gamepad = previous?.connected && previous.mapping === "standard"
-          ? previous
-          : gamepads.find((gp) => gp?.connected && gp.mapping === "standard");
+        const gamepad =
+          previous?.connected && previous.mapping === "standard"
+            ? previous
+            : gamepads.find((gp) => gp?.connected && gp.mapping === "standard");
         if (gamepad) next = snapshotController(gamepad);
       } catch (error) {
         if (!errorReported) console.error("Failed to read controller:", error);
@@ -64,6 +65,10 @@ export const ControllerProvider: React.FC<{
     };
   }, []);
 
-  const value: ControllerContextType = { controller, connected: controller !== null, getController };
+  const value: ControllerContextType = {
+    controller,
+    connected: controller !== null,
+    getController,
+  };
   return <ControllerContext value={value}>{children}</ControllerContext>;
 };

@@ -2,6 +2,12 @@ use std::env;
 use std::path::PathBuf;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+    println!("cargo:rerun-if-env-changed=ROS_DISTRO");
+    println!("cargo:rustc-check-cfg=cfg(ros_distro, values(\"lyrical\", \"rolling\"))");
+    if let Ok(distro @ ("lyrical" | "rolling")) = env::var("ROS_DISTRO").as_deref() {
+        println!("cargo:rustc-cfg=ros_distro=\"{distro}\"");
+    }
+
     let proto_dir = PathBuf::from("../../proto");
     let protos: Vec<PathBuf> = std::fs::read_dir(&proto_dir)?
         .filter_map(Result::ok)

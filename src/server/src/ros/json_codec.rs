@@ -20,8 +20,46 @@ pub fn from_json(message_type: MessageTypeName, json: &[u8]) -> Result<DynamicMe
     Ok(message)
 }
 
-pub fn to_json(message: &DynamicMessage) -> Result<Vec<u8>, String> {
-    serde_json::to_vec(&message_to_json(message)).map_err(|error| error.to_string())
+pub fn to_json(message: DynamicMessage) -> Result<Vec<u8>, String> {
+    #[cfg(any(ros_distro = "lyrical", ros_distro = "rolling"))]
+    if message.structure().namespace == "sensor_msgs__msg"
+        && message.structure().type_name == "CompressedImage"
+    {
+        return compressed_image_to_json(message);
+    }
+
+    serde_json::to_vec(&message_to_json(&message)).map_err(|error| error.to_string())
+}
+
+#[cfg(any(ros_distro = "lyrical", ros_distro = "rolling"))]
+fn compressed_image_to_json(message: DynamicMessage) -> Result<Vec<u8>, String> {
+    use ros_env::sensor_msgs::msg::rmw::CompressedImage;
+
+    // rclrs 0.8 sizes dynamic sequence views without the ABI fields added in Lyrical.
+    // The generated RMW type uses the full Sequence<u8> layout.
+    let image = message
+        .convert_into_rmw_message::<CompressedImage>()
+        .map_err(|_| "expected sensor_msgs/msg/CompressedImage")?;
+
+    #[derive(serde::Serialize)]
+    struct Image<'a> {
+        header: JsonValue,
+        format: String,
+        data: &'a [u8],
+    }
+
+    let image = Image {
+        header: serde_json::json!({
+            "frame_id": image.header.frame_id.to_string(),
+            "stamp": {
+                "sec": image.header.stamp.sec,
+                "nanosec": image.header.stamp.nanosec,
+            },
+        }),
+        format: image.format.to_string(),
+        data: image.data.as_slice(),
+    };
+    serde_json::to_vec(&image).map_err(|error| error.to_string())
 }
 
 fn message_to_json(message: &DynamicMessage) -> JsonValue {

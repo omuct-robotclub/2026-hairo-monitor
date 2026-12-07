@@ -146,7 +146,7 @@ impl TopicManager {
                 .create_dynamic_subscription(
                     state.msg_type.clone(),
                     topic.qos(qos),
-                    move |message, _info| match json_codec::to_json(&message) {
+                    move |message, _info| match json_codec::to_json(message) {
                         Ok(json) => {
                             let _ = tx.send(Arc::new(BridgeMessage {
                                 topic: topic_name.clone(),

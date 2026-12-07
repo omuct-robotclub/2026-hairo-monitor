@@ -105,6 +105,24 @@ Vite の開発サーバーは開発・動作確認用です。ビルドは `npm 
 `src/client/dist/` に生成されます。`server.https` は本番配信サーバーの TLS を設定しません。
 詳細: [Vite のサーバー設定](https://vite.dev/config/server-options)
 
+## カメラ映像の表示
+
+`src/client/.env.local` に購読するトピック名を設定し、クライアントを再起動します。
+
+```dotenv
+VITE_COMPRESSED_IMAGE_TOPIC=/camera/image_raw/compressed
+```
+
+ブラウザを開くと、設定した `sensor_msgs/msg/CompressedImage` トピックを Sensor Data QoS
+（Best Effort、Volatile、Keep Last 5）で購読し、JPEG または PNG の映像を表示します。
+設定を省略するとカメラ映像欄は表示されません。
+ROS 2 Lyrical または Rolling でブリッジをビルドする場合は、`ros-env` が
+`sensor_msgs` の生成済み Rust インターフェースを見つけられるように ROS 環境を source します。
+
+```bash
+ros2 topic info /camera/image_raw/compressed --verbose
+```
+
 ## 動作確認・トラブルシューティング
 
 - `protoc: command not found`: Protocol Buffers コンパイラーをインストールします。
