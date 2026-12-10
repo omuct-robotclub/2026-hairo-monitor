@@ -10,7 +10,10 @@ const pngSignature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 function decodeFrame(json: Uint8Array): Promise<ImageBitmap> {
   const message = JSON.parse(decoder.decode(json)) as { data?: unknown; format?: unknown };
   const { data, format } = message;
-  if (!Array.isArray(data) || data.some((byte) => !Number.isInteger(byte) || byte < 0 || byte > 255)) {
+  if (
+    !Array.isArray(data) ||
+    data.some((byte) => !Number.isInteger(byte) || byte < 0 || byte > 255)
+  ) {
     throw new Error("画像データが不正です。");
   }
   if (typeof format === "string" && /\bcompressedDepth\b/i.test(format)) {
@@ -65,7 +68,9 @@ export default function CompressedImageView({ topic }: { topic: string }) {
             }
           } catch (error) {
             if (abort.signal.aborted) return;
-            setStatus(`画像を表示できませんでした。${error instanceof Error ? ` ${error.message}` : ""}`);
+            setStatus(
+              `画像を表示できませんでした。${error instanceof Error ? ` ${error.message}` : ""}`,
+            );
           }
         }
         if (!abort.signal.aborted) setStatus("画像の配信が終了しました。");
@@ -82,16 +87,27 @@ export default function CompressedImageView({ topic }: { topic: string }) {
   return (
     <section aria-labelledby="compressed-image-title">
       <h2 id="compressed-image-title">カメラ映像</h2>
-      <p><code>{topic}</code></p>
+      <p>
+        <code>{topic}</code>
+      </p>
       <canvas
         ref={canvasRef}
         width={0}
         height={0}
-        style={{ display: "block", maxWidth: "100%", height: "auto" }}
+        style={{
+          display: "block",
+          width: "min(80%, 1500px)",
+          height: "auto",
+          aspectRatio: "16 / 9",
+          objectFit: "contain",
+          backgroundColor: "#000",
+        }}
         role="img"
         aria-label={`${topic} のカメラ映像`}
       />
-      <p role="status" hidden={!status}>{status}</p>
+      <p role="status" hidden={!status}>
+        {status}
+      </p>
     </section>
   );
 }
